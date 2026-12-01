@@ -1,7 +1,7 @@
 #################################################
 #   NowVideo AppUI Builder Class & Functions    #
 #            by af_xj@hotmail.com               #
-#                Rev 20261104A                  #
+#                Rev 20261201A                  #
 #            (C) 25' 26' NowVideo               #
 #             Default License: GPL              #
 #  -------------------------------------------  #
@@ -700,6 +700,7 @@ class Sticker:
     __Top: wx.Window
     __Parent: wx.Window
     __BGColor: wx.Colour
+    __SelfSwap:bool
     Body: wx.Panel
     vBox_Main: wx.BoxSizer
     Element_SwapIndicator: wx.StaticBitmap
@@ -791,6 +792,9 @@ class Sticker:
                 self.Element_Subject = wx.StaticText(self.Body,label=self.Text_Subject)
         if(isinstance(self.Text_Data,list)):
             self.EnableSwap(True)
+            self.__SelfSwap = True
+        else:
+            self.__SelfSwap = False
         self.Element_Subject.SetFont(self.Font_Subject)
         self.Element_Subject.SetForegroundColour(FontColor)
         self.vBox_Main.Add(self.Element_SwapIndicator,0,wx.ALIGN_RIGHT|wx.RIGHT|wx.TOP,8)
@@ -806,11 +810,18 @@ class Sticker:
 
     def SetBGColor(self,BGColor:wx.Colour) -> None:
         self.Body.SetBackgroundColour(wx.Colour(BGColor))
+        self.Body.Refresh()
+        self.Body.Update()
 
-    def SetData(self,Text:str) -> None:
+    def __SetData(self,Text:str) -> None:
         self.Element_Data.SetLabel(Text)
+        if(self.Subject_MaxLines > 1):
+            self.Element_Data.SetPosition(wx.Point(-1,self.__INDICATOR_SIZE+self.__Top.FromDIP(4)))
+            self.Element_Data.Center(wx.HORIZONTAL)
+        else:
+            self.Element_Data.Center(wx.BOTH)
 
-    def SetSubject(self,Text:str|None=None) -> None:
+    def __SetSubject(self,Text:str|None=None) -> None:
         if(Text):
             self.Element_Subject.SetLabel(Text)
         else:
@@ -844,21 +855,22 @@ class Sticker:
     def SetText(self,Data:str|list,Subject:str|list|None=None):
         self.Text_Data = Data
         if(isinstance(self.Text_Data,list)):
-            self.SetData(self.Text_Data[0])
+            self.__SetData(self.Text_Data[0])
             self.Data_Idx = 0
             self.Element_SwapIndicator.Show()
             self.EnableSwap(True)
         else:
-            self.SetData(Data)
+            self.__SetData(Data)
             self.Element_SwapIndicator.Hide()
-            self.EnableSwap(False)
+            if(self.__SelfSwap):
+                self.EnableSwap(False)
 
         if(Subject):
             self.Text_Subject = Subject
             if(isinstance(self.Text_Subject,list)):
-                self.SetSubject(self.Text_Subject[0])
+                self.__SetSubject(self.Text_Subject[0])
             else:
-                self.SetSubject(self.Text_Subject)
+                self.__SetSubject(self.Text_Subject)
 
     def Move(self,Pos:wx.Point) -> None:
         self.Body.SetPosition(Pos)
@@ -874,6 +886,7 @@ class Sticker:
         self.Element_Data.Bind(Event,Handler)
         self.Element_Subject.Bind(Event,Handler)
         self.Element_SwapIndicator.Bind(Event,Handler)
+        self.__SelfSwap = False
 
     def Unbind(self,Event:wx.PyEventBinder):
         self.Body.Unbind(Event)
@@ -899,13 +912,13 @@ class Sticker:
                 self.Data_Idx = 0
             else:
                 self.Data_Idx += 1
-            self.SetData(self.Text_Data[self.Data_Idx])
+            self.__SetData(self.Text_Data[self.Data_Idx])
 
             if(isinstance(self.Text_Subject,list)):
                 if(self.Data_Idx < len(self.Text_Subject)):
-                    self.SetSubject(self.Text_Subject[self.Data_Idx])
+                    self.__SetSubject(self.Text_Subject[self.Data_Idx])
                 else:
-                    self.SetSubject()
+                    self.__SetSubject()
 
     def EnableSwap(self,Enable:bool) -> bool:
         if(Enable):
@@ -914,12 +927,14 @@ class Sticker:
                 self.Element_Data.Bind(wx.EVT_LEFT_UP,lambda Event:self.Swap())
                 self.Element_Subject.Bind(wx.EVT_LEFT_UP,lambda Event:self.Swap())
                 self.Element_SwapIndicator.Bind(wx.EVT_LEFT_UP,lambda Event:self.Swap())
+                self.__SelfSwap = True
                 return(True)
         else:
             self.Body.Unbind(wx.EVT_LEFT_UP)
             self.Element_Data.Unbind(wx.EVT_LEFT_UP)
             self.Element_Subject.Unbind(wx.EVT_LEFT_UP)
             self.Element_SwapIndicator.Unbind(wx.EVT_LEFT_UP)
+            self.__SelfSwap = False
             return(False)
 
 
