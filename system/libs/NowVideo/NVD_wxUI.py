@@ -113,6 +113,9 @@ class ConstDefs(Enum):
     STATUSBAR_STATUS_WARN = 0x0513
     STATUSBAR_STATUS_FAIL = 0x0514
     STATUSBAR_STATUS_SUCC = 0x0515
+    STICKER_SWAP_INDICATOR_AUTO = 0x611
+    STICKER_SWAP_INDICATOR_SHOW = 0x612
+    STICKER_SWAP_INDICATOR_HIDE = 0X613
 
 
 def SelfCapture(Parent:wx.Window,ImageFormat:int=wx.BITMAP_TYPE_PNG,Filename:str|None=None):
@@ -701,6 +704,7 @@ class Sticker:
     __Parent: wx.Window
     __BGColor: wx.Colour
     __SelfSwap:bool
+    __SwapIndicatorMode:int
     Body: wx.Panel
     vBox_Main: wx.BoxSizer
     Element_SwapIndicator: wx.StaticBitmap
@@ -746,6 +750,7 @@ class Sticker:
         self.__Top = Parent.GetTopLevelParent()
         self.__Parent = Parent
         self.__BGColor = BGColor
+        self.__SwapIndicatorMode = ConstDefs.STICKER_SWAP_INDICATOR_AUTO
         self.Body = wx.Panel(self.__Parent,wx.ID_ANY,Position,self.__Top.FromDIP(Size))
         self.Body.SetBackgroundColour(wx.Colour(BGColor))
         self.vBox_Main = wx.BoxSizer(wx.VERTICAL)
@@ -857,11 +862,13 @@ class Sticker:
         if(isinstance(self.Text_Data,list)):
             self.__SetData(self.Text_Data[0])
             self.Data_Idx = 0
-            self.Element_SwapIndicator.Show()
+            if(self.__SwapIndicatorMode == ConstDefs.STICKER_SWAP_INDICATOR_AUTO):
+                self.Element_SwapIndicator.Show()
             self.EnableSwap(True)
         else:
             self.__SetData(Data)
-            self.Element_SwapIndicator.Hide()
+            if(self.__SwapIndicatorMode == ConstDefs.STICKER_SWAP_INDICATOR_AUTO):
+                self.Element_SwapIndicator.Hide()
             if(self.__SelfSwap):
                 self.EnableSwap(False)
 
@@ -871,6 +878,21 @@ class Sticker:
                 self.__SetSubject(self.Text_Subject[0])
             else:
                 self.__SetSubject(self.Text_Subject)
+
+    def SetSwapIndicatorMode(self,Mode:int):
+        match(Mode):
+            case ConstDefs.STICKER_SWAP_INDICATOR_AUTO:
+                self.__SwapIndicatorMode = ConstDefs.STICKER_SWAP_INDICATOR_AUTO
+                if(self.__SelfSwap):
+                    self.Element_SwapIndicator.Show()
+                else:
+                    self.Element_SwapIndicator.Hide()
+            case ConstDefs.STICKER_SWAP_INDICATOR_SHOW:
+                self.__SwapIndicatorMode = ConstDefs.STICKER_SWAP_INDICATOR_SHOW
+                self.Element_SwapIndicator.Show()
+            case ConstDefs.STICKER_SWAP_INDICATOR_HIDE:
+                self.__SwapIndicatorMode = ConstDefs.STICKER_SWAP_INDICATOR_HIDE
+                self.Element_SwapIndicator.Hide()
 
     def Move(self,Pos:wx.Point) -> None:
         self.Body.SetPosition(Pos)
