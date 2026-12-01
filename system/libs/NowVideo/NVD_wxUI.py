@@ -840,7 +840,7 @@ class Sticker:
             case _:
                 return self.Text_Data
 
-    def GetSubject(self) -> str:
+    def GetSubject(self) -> str|list:
         return self.Text_Subject
 
     def GetCurrentSubject(self) -> str:
