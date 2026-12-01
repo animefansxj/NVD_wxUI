@@ -827,7 +827,7 @@ class Sticker:
         else:
             self.Element_Subject.SetLabel("")
 
-    def GetData(self) -> str:
+    def GetData(self) -> str|list:
         return self.Text_Data
 
     def GetCurrentData(self) -> str:
